@@ -1,0 +1,127 @@
+@import "tailwindcss";
+
+:root {
+  /* Color tokens — soft, desaturated, stress-relief palette per SRS 4.2 */
+  --bg: #F1F6F7;
+  --bg-deep: #E4EEF0;
+  --surface: #FFFFFF;
+  --surface-muted: #F7FAFB;
+  --ink: #24343A;
+  --ink-muted: #63767C;
+  --ink-faint: #93A5AA;
+  --teal: #4A7C8C;
+  --teal-deep: #345A67;
+  --teal-soft: #A9C9CE;
+  --sky: #8FB4C4;
+  --lavender: #9CA8C9;
+  --sand: #D8CDBB;
+  --crisis: #B75B4A;
+  --crisis-bg: #FBEEEA;
+  --line: #DCE6E8;
+
+  /* emotion accent colors — muted, never neon */
+  --em-grief: #7C8FB0;
+  --em-distress: #B08A6A;
+  --em-anger: #B06A63;
+  --em-overwhelmed: #8A7CA8;
+  --em-calm: #5C9C8C;
+
+  /* Warm serif display / humanist sans body / mono utility — see
+     layout.tsx for notes on swapping in real Fraunces/Inter/IBM Plex Mono
+     webfonts once network access to Google Fonts (or self-hosted files)
+     is available. */
+  --font-display: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+  --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-display), serif;
+}
+
+.font-mono {
+  font-family: var(--font-mono), monospace;
+}
+
+::selection {
+  background: var(--teal-soft);
+  color: var(--teal-deep);
+}
+
+:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Breathing orb — signature element, timed to a 4-7-8 breathing pattern (19s cycle) */
+@keyframes breathe {
+  0% { transform: scale(0.72); opacity: 0.55; }
+  21% { transform: scale(1); opacity: 0.9; }
+  58% { transform: scale(1); opacity: 0.9; }
+  100% { transform: scale(0.72); opacity: 0.55; }
+}
+
+.breathing-orb {
+  animation: breathe 19s ease-in-out infinite;
+}
+
+@keyframes drift {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(14px, -10px); }
+}
+
+.drift {
+  animation: drift 12s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .breathing-orb, .drift {
+    animation: none !important;
+  }
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+
+.btn-primary {
+  background: var(--teal);
+  color: white;
+  border-radius: 999px;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+.btn-primary:hover {
+  background: var(--teal-deep);
+}
+.btn-primary:active {
+  transform: scale(0.98);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--teal-deep);
+  border: 1px solid var(--teal-soft);
+  border-radius: 999px;
+  transition: background 0.15s ease;
+}
+.btn-secondary:hover {
+  background: var(--surface-muted);
+}
