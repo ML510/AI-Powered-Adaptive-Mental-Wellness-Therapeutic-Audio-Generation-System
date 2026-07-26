@@ -13,16 +13,32 @@ import path from "path";
  * functions below, never the filesystem directly.
  */
 
-const DATA_DIR = process.env.DATA_DIR
-  ? path.resolve(process.env.DATA_DIR)
-  : process.env.VERCEL
-  ? path.join(os.tmpdir(), "atelier-wellness-data")
-  : path.join(process.cwd(), "data");
+const DEFAULT_DATA_DIR = path.join(process.cwd(), "data");
+const TEMP_DATA_DIR = path.join(os.tmpdir(), "atelier-wellness-data");
+
+function resolveDataDir(): string {
+  if (process.env.DATA_DIR) return path.resolve(process.env.DATA_DIR);
+  if (process.env.VERCEL) return TEMP_DATA_DIR;
+  return DEFAULT_DATA_DIR;
+}
+
+function ensureWritableDir(dir: string): string {
+  try {
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    fs.accessSync(dir, fs.constants.W_OK);
+    return dir;
+  } catch {
+    if (dir !== TEMP_DATA_DIR) {
+      if (!fs.existsSync(TEMP_DATA_DIR)) fs.mkdirSync(TEMP_DATA_DIR, { recursive: true });
+      return TEMP_DATA_DIR;
+    }
+    throw new Error(`Unable to create writable data directory: ${dir}`);
+  }
+}
+
+const DATA_DIR = ensureWritableDir(resolveDataDir());
 
 function ensureFile<T>(file: string, fallback: T): void {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-  }
   const full = path.join(DATA_DIR, file);
   if (!fs.existsSync(full)) {
     fs.writeFileSync(full, JSON.stringify(fallback, null, 2));
