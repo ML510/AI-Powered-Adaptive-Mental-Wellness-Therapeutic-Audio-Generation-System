@@ -1,4 +1,5 @@
 import fs from "fs";
+import os from "os";
 import path from "path";
 
 /**
@@ -12,10 +13,16 @@ import path from "path";
  * functions below, never the filesystem directly.
  */
 
-const DATA_DIR = path.join(process.cwd(), "data");
+const DATA_DIR = process.env.DATA_DIR
+  ? path.resolve(process.env.DATA_DIR)
+  : process.env.VERCEL
+  ? path.join(os.tmpdir(), "atelier-wellness-data")
+  : path.join(process.cwd(), "data");
 
 function ensureFile<T>(file: string, fallback: T): void {
-  if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+  }
   const full = path.join(DATA_DIR, file);
   if (!fs.existsSync(full)) {
     fs.writeFileSync(full, JSON.stringify(fallback, null, 2));
